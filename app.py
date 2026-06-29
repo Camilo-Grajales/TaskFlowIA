@@ -80,6 +80,45 @@ def delete_task(id):
 
     return redirect('/')
 
+@app.route('/edit/<int:id>')
+def edit_task(id):
+
+    conn = sqlite3.connect('database.db')
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT * FROM tasks WHERE id = ?",
+        (id,)
+    )
+
+    task = cursor.fetchone()
+
+    conn.close()
+
+    return render_template(
+        'edit.html',
+        task=task
+    )
+
+
+@app.route('/update/<int:id>', methods=['POST'])
+def update_task(id):
+
+    title = request.form['title']
+
+    conn = sqlite3.connect('database.db')
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "UPDATE tasks SET title = ? WHERE id = ?",
+        (title, id)
+    )
+
+    conn.commit()
+    conn.close()
+
+    return redirect('/')
+
 if __name__ == '__main__':
     init_db()
     app.run(debug=True)
